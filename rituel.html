@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>élan · ton rituel du jour</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<script>
+// Counts the click (anonymous: a random id for this visit only, no cookie, no person profile), then sends
+// iPhones to the App Store and shows Android and computers a short page instead of a dead link.
+// ?s= says where the click came from: bio, dm, story… ; it is passed on to the App Store as the campaign (ct).
+(function () {
+  var q = new URLSearchParams(location.search);
+  var s = (q.get('s') || 'direct').replace(/[^a-z0-9_-]/gi, '').slice(0, 30);
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var device = ios ? 'ios' : android ? 'android' : 'autre';
+  var PT = ''; // App Store provider token (App Store Connect → Analytics → Campagnes); empty = plain link
+  var store = 'https://apps.apple.com/fr/app/id6815835542' + (PT ? '?pt=' + PT + '&ct=ig_' + s + '&mt=8' : '');
+  var body = JSON.stringify({ api_key: 'phc_B4stYYA34zFMecdffDjCcW6c7gNoujkXZU5qXYtJB9eu', event: 'lien rituel', distinct_id: 'web-' + Math.random().toString(36).slice(2),
+    properties: { source: s, appareil: device, $process_person_profile: false, $ip: null } });
+  try { navigator.sendBeacon('https://eu.i.posthog.com/i/v0/e/', new Blob([body], { type: 'text/plain' })); } catch (e) {}
+  if (ios) setTimeout(function () { location.replace(store); }, 150);
+  window.__store = store; window.__device = device;
+})();
+</script>
+</head>
+<body>
+<main>
+<a class="logo" href="./">élan<span>.</span></a>
+<h1 id="t">Ton rituel du jour 🔮</h1>
+<p id="m">On t’emmène sur l’App Store…</p>
+<p id="b"><a id="go" href="https://apps.apple.com/fr/app/id6815835542">Ouvrir élan sur l’App Store</a></p>
+</main>
+<script>
+if (window.__device !== 'ios') {
+  document.getElementById('m').textContent = window.__device === 'android'
+    ? 'élan n’existe pour l’instant que sur iPhone. La version Android arrive : en attendant, ton rituel du jour est sur notre Instagram, chaque soir.'
+    : 'élan est une app iPhone. Ouvre ce lien depuis ton iPhone, ou retrouve ton rituel du jour sur notre Instagram.';
+  document.getElementById('b').innerHTML = '<a href="https://www.instagram.com/elan.affirmations/">Voir les rituels sur Instagram</a>' + (window.__device === 'android' ? '' : ' · <a href="' + window.__store + '">App Store</a>');
+} else { document.getElementById('go').href = window.__store; }
+</script>
+</body>
+</html>
